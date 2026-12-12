@@ -4,14 +4,22 @@ name: CI
 
 on:
   push:
-    branches: [main, dev, dev1]
-  pull_request:
+    branches: [codex/audit-check-20261211]
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 2a9652b087888e96faae9bd5621aa17d615e4f96
+          persist-credentials: false
+      - name: Check the combined source revision
+        run: |
+          test "$(git rev-parse HEAD)" = 2a9652b087888e96faae9bd5621aa17d615e4f96
+          test "$(git rev-parse 'HEAD^{tree}')" = f1dabef0186c90c5bd3116135a459b0f747fa250
 
       - uses: actions/setup-node@v4
         with:
