@@ -1,3 +1,4 @@
+import { PictureText } from "../../components/PictureText";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "../../components/Badge";
@@ -314,7 +315,11 @@ function GroupTextPayload({ payload }: PayloadProps) {
               <div>
                 {/* label sits above the body so every line of a multi-line message shares a left edge */}
                 <div className="text-text-dim">{t("packetAnalyzer.payload.message")}</div>
-                <div className="text-text-bright whitespace-pre-wrap break-words pl-2">{String(decrypted.content)}</div>
+                <div className="text-text-bright whitespace-pre-wrap break-words pl-2">
+                  {payload.type === "GROUP_TEXT" && typeof decrypted.content === "string"
+                    ? <PictureText text={decrypted.content} detail>{decrypted.content}</PictureText>
+                    : String(decrypted.content)}
+                </div>
               </div>
             )}
             {decrypted.sentAt != null && (
@@ -336,7 +341,9 @@ function TextPayload({ payload, ...endpoints }: PayloadProps & EndpointProps) {
       {(d) => (
         <div className="flex flex-col gap-1">
           {d.message != null && (
-            <div className="text-text-bright whitespace-pre-wrap break-words">{String(d.message)}</div>
+            <div className="text-text-bright whitespace-pre-wrap break-words">
+              {typeof d.message === "string" ? <PictureText text={d.message} detail>{d.message}</PictureText> : String(d.message)}
+            </div>
           )}
           <div className="flex gap-x-4 text-text-dim">
             {d.timestamp != null && <Timestamp value={(d.timestamp as number) * 1000} />}

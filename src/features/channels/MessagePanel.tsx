@@ -1,3 +1,4 @@
+import { PictureText } from "../../components/PictureText";
 import { useMemo, useRef, useLayoutEffect, useState, useCallback } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -54,7 +55,7 @@ function MessageRow({ msg, heardCount, onAnalyze }: { msg: ChannelMessage; heard
           className="ml-auto shrink-0 cursor-pointer font-mono text-[11px] text-text-dim transition-colors hover:text-primary group-hover:text-primary"
           onClick={(event) => { event.stopPropagation(); onAnalyze(msg.packetHash); }}>{t("channelMessages.viewPacket")} ›</button>}
       </div>
-      <div className="text-text-normal text-xs mt-0.5 whitespace-pre-wrap break-words"><EmojiText text={msg.content} /></div>
+      <div className="text-text-normal text-xs mt-0.5 whitespace-pre-wrap break-words"><PictureText text={msg.content}><EmojiText text={msg.content} /></PictureText></div>
     </div>
   );
 }

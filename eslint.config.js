@@ -19,4 +19,11 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  // Upstream codec sources deliberately name discarded values with an underscore.
+  {
+    files: ['third_party/mcoimg/{v3/palettes,v4/model,v4/text}.ts'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_profile, varsIgnorePattern: '^_ }],
+    },
+  },
 ])

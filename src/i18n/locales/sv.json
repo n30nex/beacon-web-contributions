@@ -1,6 +1,14 @@
 {
   "name": "Svenska",
   "translation": {
+    "pictures": {
+      "automatic": "Visa bilder automatiskt",
+      "image": "Bild ({{format}}, {{width}}×{{height}})",
+      "view": "Visa bild ({{format}}, {{width}}×{{height}})",
+      "hide": "Dölj bild ({{format}}, {{width}}×{{height}})",
+      "showRaw": "Visa råtext",
+      "hideRaw": "Dölj råtext"
+    },
     "language": {
       "label": "Språk"
     },

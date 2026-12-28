@@ -1,6 +1,14 @@
 {
   "name": "English",
   "translation": {
+    "pictures": {
+      "automatic": "Show pictures automatically",
+      "image": "Image ({{format}}, {{width}}×{{height}})",
+      "view": "View image ({{format}}, {{width}}×{{height}})",
+      "hide": "Hide image ({{format}}, {{width}}×{{height}})",
+      "showRaw": "Show raw",
+      "hideRaw": "Hide raw"
+    },
     "language": {
       "label": "Language"
     },

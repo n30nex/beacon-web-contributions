@@ -7,6 +7,7 @@ import { useRegionSelection, useRegions } from "../hooks/useRegion";
 import { ALL_REGIONS, isAllRegions, type RegionSelection } from "../hooks/region-selection";
 import { useWsStatus } from "../hooks/useWsStatus";
 import { useRateLimit } from "../hooks/useRateLimit";
+import { setAutoPictures, useAutoPictures } from "../hooks/useAutoPictures";
 import { useTheme } from "../hooks/useTheme";
 import { Dropdown } from "./Dropdown";
 import { BottomSheet } from "./BottomSheet";
@@ -400,6 +401,7 @@ const MENU_GROUP = "px-3 pt-2 pb-1 text-[10px] font-mono uppercase tracking-wide
 
 // Account, language, about links and theme share one menu so the header stays a single row.
 function SettingsMenu() {
+  const autoPictures = useAutoPictures();
   const { t } = useTranslation();
   return (
     <Dropdown
@@ -423,6 +425,11 @@ function SettingsMenu() {
           <AccountMenuItems onPick={close} />
           <div className={MENU_GROUP}>{t("language.label")}</div>
           <LanguageOptions onPick={close} />
+          <label className="mt-1 flex items-center gap-2 border-t border-border-subtle px-3 py-2 text-xs text-text-normal cursor-pointer hover:bg-text-normal/5">
+            <input type="checkbox" className="accent-primary" checked={autoPictures}
+              onChange={(event) => setAutoPictures(event.target.checked)} />
+            {t("pictures.automatic")}
+          </label>
           <div className={`${MENU_GROUP} mt-1 border-t border-border-subtle`}>{t("header.about")}</div>
           <a
             href={KOFI_URL}
