@@ -354,6 +354,70 @@ describe("WsManager", () => {
     expect(MockWebSocket.instances).toHaveLength(2);
   });
 
+  it("waits for hello and sends only the latest region and path setting", () => {
+    const mgr = new WsManager("ws://test/ws");
+    mgr.connect({ iatas: [] });
+    const ws = MockWebSocket.instances[0]!;
+    ws.simulateOpen();
+    mgr.updateSubscription({ iatas: ["YYZ"] });
+    mgr.updateSubscription({ iatas: ["YKF"] });
+    mgr.setResolvePath(true);
+    expect(ws.sent).toHaveLength(0);
+
+    ws.simulateMessage({ v: 1, type: "hello", serverTime: 1, connectionId: "c1" });
+    expect(ws.sent.map((frame) => JSON.parse(frame))).toMatchObject([
+      { type: "subscribe", scope: { iatas: ["YKF"] } },
+      { type: "configure", resolvePath: true },
+    ]);
+    mgr.disconnect();
+  });
+
+  it("does not repeat a subscription or report a gap on a second hello", () => {
+    const lagged = vi.fn();
+    const mgr = new WsManager("ws://test/ws");
+    mgr.onLagged(lagged);
+    mgr.connect({ iatas: ["YKF"] });
+    const ws = MockWebSocket.instances[0]!;
+    ws.simulateOpen();
+    const hello = { v: 1, type: "hello", serverTime: 1, connectionId: "c1" };
+    ws.simulateMessage(hello);
+    ws.simulateMessage({ v: 1, type: "subscribed", id: "sub-1", subscriptionId: "s-1" });
+    ws.simulateMessage(hello);
+    expect(ws.sent).toHaveLength(1);
+    expect(lagged).not.toHaveBeenCalled();
+
+    mgr.updateSubscription({ iatas: [] });
+    expect(JSON.parse(ws.sent[1]!)).toMatchObject({ type: "unsubscribe", subscriptionId: "s-1" });
+    mgr.disconnect();
+  });
+
+  it("holds changes during a resume even if the old socket already received hello", () => {
+    const lagged = vi.fn();
+    const mgr = new WsManager("ws://test/ws");
+    mgr.onLagged(lagged);
+    mgr.connect({ iatas: ["YKF"] });
+    const first = MockWebSocket.instances[0]!;
+    first.simulateOpen();
+    first.simulateMessage({ v: 1, type: "hello", serverTime: 1, connectionId: "c1" });
+    mgr.pause();
+    mgr.resume();
+    const next = MockWebSocket.instances[1]!;
+    next.simulateOpen();
+    mgr.updateSubscription({ iatas: [] });
+    mgr.setResolvePath(true);
+    mgr.setResolvePath(false);
+    expect(next.sent).toHaveLength(0);
+    next.simulateMessage({ v: 1, type: "hello", serverTime: 2, connectionId: "c2" });
+    expect(next.sent).toHaveLength(0);
+    expect(lagged).toHaveBeenCalledOnce();
+
+    mgr.updateSubscription({ iatas: ["YYZ"] });
+    expect(next.sent.map((frame) => JSON.parse(frame))).toMatchObject([
+      { type: "subscribe", scope: { iatas: ["YYZ"] } },
+    ]);
+    mgr.disconnect();
+  });
+
   it("does not double the ping interval on a second hello", () => {
     const mgr = new WsManager("ws://test/ws");
     mgr.connect({ iatas: ["YOW"] });
