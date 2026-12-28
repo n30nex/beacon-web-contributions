@@ -31,6 +31,7 @@ export class WsManager {
   private resolvePath = false;
   private subscriptionId: string | null = null;
   private lastSubscribeId: string | null = null;
+  private receivedHello = false;
   private everConnected = false;
   private status: WsStatus = "disconnected";
   private reconnectAttempt = 0;
@@ -118,7 +119,7 @@ export class WsManager {
   updateSubscription(filter: SubscriptionFilter): void {
     this.filter = filter;
 
-    if (this.ws?.readyState !== WebSocket.OPEN) return;
+    if (!this.receivedHello || this.ws?.readyState !== WebSocket.OPEN) return;
 
     if (this.subscriptionId) {
       this.send({ v: 1, type: "unsubscribe", id: `unsub-${this.nextId()}`, subscriptionId: this.subscriptionId });
@@ -133,7 +134,7 @@ export class WsManager {
   setResolvePath(enabled: boolean): void {
     if (this.resolvePath === enabled) return;
     this.resolvePath = enabled;
-    if (this.ws?.readyState === WebSocket.OPEN) {
+    if (this.receivedHello && this.ws?.readyState === WebSocket.OPEN) {
       this.sendConfigure();
     }
   }
@@ -172,6 +173,7 @@ export class WsManager {
     this.clearTimers();
     // a previous socket must not keep firing handlers (StrictMode remounts, forced reconnects)
     this.teardownSocket();
+    this.receivedHello = false;
     this.subscriptionId = null; // subscription ids are per-connection
     this.lastSubscribeId = null;
     this.setStatus("connecting");
@@ -211,10 +213,13 @@ export class WsManager {
   private handleMessage(msg: WsServerMessage): void {
     switch (msg.type) {
       case "hello": {
+        // Opening the transport and receiving hello are separate events. Flush pending changes once.
+        if (this.receivedHello) return;
         const isReconnect = this.everConnected;
         this.everConnected = true;
         this.lastHeardAt = Date.now();
         this.setStatus("connected");
+        this.receivedHello = true;
         this.startPing();
         this.sendSubscribe();
         if (this.resolvePath) this.sendConfigure(); // re-apply the connection-wide toggle
