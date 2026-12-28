@@ -387,3 +387,17 @@ describe("region picker on a phone", () => {
     expect(screen.getByRole("button", { name: /Region\s*YVR/ })).toBeInTheDocument();
   });
 });
+
+it("makes automatic picture display an explicit, persisted choice", () => {
+  vi.mocked(getIatas).mockResolvedValue([]);
+  renderShell();
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+  const toggle = screen.getByRole("checkbox", { name: "Show pictures automatically" });
+  expect(toggle).not.toBeChecked();
+  fireEvent.click(toggle);
+  expect(toggle).toBeChecked();
+  expect(localStorage.getItem("beacon-auto-pictures")).toBe("true");
+  fireEvent.click(toggle);
+  expect(toggle).not.toBeChecked();
+  expect(localStorage.getItem("beacon-auto-pictures")).not.toBe("true");
+});

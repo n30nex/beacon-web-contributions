@@ -1,3 +1,4 @@
+import { coffee3 } from "../../fixtures/mcoimg";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, type InfiniteData } from "@tanstack/react-query";
@@ -205,4 +206,29 @@ it("keeps a live message below the loaded history, with or without an id", async
     expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   }
   Element.prototype.scrollTo = scrollTo;
+});
+
+it("keeps a channel picture private and its raw toggle separate from packet navigation", async () => {
+  const analyze = vi.fn();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const content = " " + coffee3 + "\n";
+  vi.mocked(getChannelMessagesPage).mockResolvedValueOnce({
+    items: [{ ...restMsg, content }], hasMore: false, nextCursor: null,
+  });
+  const { container } = render(
+    <QueryClientProvider client={client}>
+      <MessagePanel channel={channel} heardCounts={{}} regionKey="*" onAnalyze={analyze} />
+    </QueryClientProvider>,
+  );
+  const open = await screen.findByRole("button", { name: /View image.*im3.*16×16/i });
+  expect(open).toHaveAttribute("aria-expanded", "false");
+  expect(container.querySelector("canvas")).toBeNull();
+  expect(container.textContent).not.toContain(coffee3);
+  fireEvent.click(screen.getByRole("button", { name: "Show raw" }));
+  expect(screen.getByText(coffee3).textContent).toBe(content);
+  fireEvent.click(screen.getByRole("button", { name: "Hide raw" }));
+  expect(container.textContent).not.toContain(coffee3);
+  expect(analyze).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("alice"));
+  expect(analyze).toHaveBeenCalledWith(restMsg.packetHash);
 });

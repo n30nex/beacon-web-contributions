@@ -1,3 +1,4 @@
+import { coffee3, coffee4 } from "../../fixtures/mcoimg";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { PayloadBreakdown } from "../../../src/features/packets/payload-renderers";
@@ -205,5 +206,25 @@ describe("PayloadBreakdown — multi-line message bodies", () => {
     // break-all is for hex/pubkeys; prose should use break-words
     expect(screen.getByText(body, exact).className).toContain("break-words");
     expect(screen.getByText(body, exact).className).not.toContain("break-all");
+  });
+});
+
+describe("MCOimg packet previews", () => {
+  it.each([
+    ["GROUP_TEXT", { content: coffee3 }, "im3"],
+    ["TEXT_MESSAGE", { message: coffee4 }, "im4"],
+  ] as const)("offers a collapsed image for %s", async (type, decrypted, format) => {
+    const { container } = render(<PayloadBreakdown payload={{ type, decrypted }} />);
+    const name = new RegExp("View image.*" + format + ".*16×16", "i");
+    expect(await screen.findByRole("button", { name })).toHaveAttribute("aria-expanded", "false");
+    expect(container.textContent).toMatch(/master8/i);
+    expect(container.querySelector("canvas")).toBeNull();
+  });
+
+  it("never treats ciphertext or binary group data as a text drawing", () => {
+    const { container } = render(<PayloadBreakdown payload={{ type: "GROUP_DATA", ciphertext: "abc123", decrypted: { content: coffee3 } }} />);
+    expect(screen.getByText(coffee3)).toBeInTheDocument();
+    expect(container.querySelector("canvas")).toBeNull();
+    expect(screen.queryByRole("button", { name: /view image/i })).toBeNull();
   });
 });
