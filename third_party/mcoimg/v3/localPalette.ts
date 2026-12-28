@@ -238,4 +238,3 @@ export function readLocalPalette(reader: BitReader, profile: PaletteProfileId) {
   }
   return colors;
 }
-

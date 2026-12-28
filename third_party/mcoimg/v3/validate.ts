@@ -174,4 +174,3 @@ export function payloadAlgorithmLabel(container: McoImageV3ContainerId, algorith
       container === McoImageV3Container.compactBoundsBlock) return `${base} bounds`;
   return base;
 }
-

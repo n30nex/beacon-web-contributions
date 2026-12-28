@@ -965,4 +965,3 @@ export function decodeBlockBodyWithSharedPalette(
       );
   }
 }
-
