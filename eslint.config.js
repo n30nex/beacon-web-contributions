@@ -23,7 +23,7 @@ export default defineConfig([
   {
     files: ['third_party/mcoimg/{v3/palettes,v4/model,v4/text}.ts'],
     rules: {
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_profile, varsIgnorePattern: '^_ }],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_profile$', varsIgnorePattern: '^_$' }],
     },
   },
 ])
