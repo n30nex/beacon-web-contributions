@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": [],
+    "strict": true,
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "outDir": "../../node_modules/.tmp/mcoimg",
+    "tsBuildInfoFile": "../../node_modules/.tmp/mcoimg.tsbuildinfo",
+    "skipLibCheck": true
+  },
+  "include": [
+    "**/*.ts"
+  ]
+}

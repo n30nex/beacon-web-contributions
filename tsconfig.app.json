@@ -30,5 +30,6 @@
       "@/*": ["./src/*"]
     }
   },
+  "references": [{ "path": "./third_party/mcoimg" }],
   "include": ["src"]
 }
